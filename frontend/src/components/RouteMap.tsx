@@ -9,9 +9,27 @@ interface Props {
   origin?: { display_name: string; latitude: number; longitude: number };
   destination?: { display_name: string; latitude: number; longitude: number };
   heatmapFrame?: HeatmapFrame;
+  heatmapMode: "risk" | "wind" | "precip";
   showHeatmap: boolean;
   showCheckpoints: boolean;
 }
+
+const windColor = (mph: number): [string, number] => {
+  if (mph < 6) return ["#38bdf8", 0.16];
+  if (mph < 12) return ["#2dd4bf", 0.24];
+  if (mph < 18) return ["#a3e635", 0.30];
+  if (mph < 25) return ["#facc15", 0.36];
+  if (mph < 35) return ["#f97316", 0.44];
+  return ["#ef4444", 0.52];
+};
+
+const precipColor = (inHr: number): [string, number] => {
+  if (inHr <= 0.001) return ["#64748b", 0.08];
+  if (inHr < 0.05) return ["#38bdf8", 0.28];
+  if (inHr < 0.15) return ["#3b82f6", 0.38];
+  if (inHr < 0.4) return ["#6366f1", 0.46];
+  return ["#a855f7", 0.55];
+};
 
 const formatEta = (iso: string) => {
   const d = new Date(iso);
@@ -31,6 +49,7 @@ export function RouteMap({
   origin,
   destination,
   heatmapFrame,
+  heatmapMode,
   showHeatmap,
   showCheckpoints,
 }: Props) {
@@ -194,9 +213,19 @@ export function RouteMap({
     if (!showHeatmap || !heatmapFrame) return;
 
     heatmapFrame.points.forEach(([lat, lon, score, wind, rain, snow]) => {
-      const color = RISK_COLORS[score] ?? "#10b981";
-      const radiusMeters = 32000 + score * 9000;
-      const opacity = score === 1 ? 0.14 : score === 2 ? 0.24 : score === 3 ? 0.34 : 0.44;
+      let color = RISK_COLORS[score] ?? "#10b981";
+      let opacity = score === 1 ? 0.16 : score === 2 ? 0.26 : score === 3 ? 0.36 : 0.46;
+      let radiusMeters = 32000 + score * 9000;
+
+      if (heatmapMode === "wind") {
+        [color, opacity] = windColor(wind);
+        radiusMeters = 28000 + Math.min(wind, 55) * 900;
+      } else if (heatmapMode === "precip") {
+        const total = rain + snow;
+        [color, opacity] = precipColor(total);
+        radiusMeters = 26000 + Math.min(total, 1.5) * 30000;
+      }
+
       L.circle([lat, lon], {
         pane: "heatmapPane",
         renderer,
@@ -206,11 +235,8 @@ export function RouteMap({
         fillOpacity: opacity,
         interactive: false,
       }).addTo(group);
-      void wind;
-      void rain;
-      void snow;
     });
-  }, [heatmapFrame, showHeatmap]);
+  }, [heatmapFrame, heatmapMode, showHeatmap]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 }

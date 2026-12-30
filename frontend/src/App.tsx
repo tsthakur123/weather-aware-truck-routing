@@ -53,9 +53,21 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showCheckpoints, setShowCheckpoints] = useState(true);
+  const [heatmapMode, setHeatmapMode] = useState<"risk" | "wind" | "precip">("wind");
 
   const maxHour = data ? Math.max(0, data.heatmap_frames.length - 1) : 48;
   const currentFrame = data?.heatmap_frames[Math.min(hourOffset, maxHour)];
+  const frameStats = useMemo(() => {
+    if (!currentFrame?.points.length) return { maxWind: 0, maxPrecip: 0 };
+    let maxWind = 0;
+    let maxPrecip = 0;
+    for (const [, , , wind, rain, snow] of currentFrame.points) {
+      if (wind > maxWind) maxWind = wind;
+      const p = rain + snow;
+      if (p > maxPrecip) maxPrecip = p;
+    }
+    return { maxWind: Math.round(maxWind * 10) / 10, maxPrecip: Math.round(maxPrecip * 100) / 100 };
+  }, [currentFrame]);
 
   useEffect(() => {
     if (!playing || !data) return;
@@ -346,6 +358,7 @@ export default function App() {
           origin={data?.query.origin}
           destination={data?.query.destination}
           heatmapFrame={currentFrame}
+          heatmapMode={heatmapMode}
           showHeatmap={showHeatmap}
           showCheckpoints={showCheckpoints}
         />
@@ -396,20 +409,42 @@ export default function App() {
                 <span className="font-mono text-slate-400">
                   {currentFrame?.timestamp?.replace("T", " ")} UTC
                 </span>
+                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                  Max {frameStats.maxWind} mph · {frameStats.maxPrecip} in/hr
+                </span>
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-slate-300">
+              <div className="flex items-center gap-1">
+                {(["risk", "wind", "precip"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setHeatmapMode(m)}
+                    className={`rounded-md px-2 py-0.5 text-[11px] font-medium capitalize transition ${
+                      heatmapMode === m
+                        ? "bg-emerald-500 text-slate-950"
+                        : "border border-slate-700 text-slate-300 hover:border-slate-500"
+                    }`}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {heatmapMode === "risk" && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] text-slate-400">
                 {(["Low", "Moderate", "High", "Severe", "No Travel"] as const).map((lvl, idx) => (
                   <span key={lvl} className="inline-flex items-center gap-1">
                     <span
-                      className="h-2.5 w-2.5 rounded-full"
+                      className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: RISK_COLORS[idx + 1] }}
                     />
                     {lvl}
                   </span>
                 ))}
               </div>
-            </div>
+            )}
 
             <input
               type="range"

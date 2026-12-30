@@ -104,7 +104,7 @@ def fetch_three_routes(
 
     options: list[RouteOption] = []
     calls = 0
-    labels = ["Route A (Fastest)", "Route B (North / Alt)", "Route C (South / Alt)"]
+    labels = ["Route A (Fastest)", "Route B (Alternative)", "Route C (Alternative)"]
 
     try:
         primary_routes = _call_osrm([(start_lat, start_lon), (end_lat, end_lon)], alternatives=True)

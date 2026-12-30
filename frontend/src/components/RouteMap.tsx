@@ -48,14 +48,18 @@ export function RouteMap({
       center: [39.5, -98.35],
       zoom: 4,
       zoomControl: true,
-      preferCanvas: true,
+      preferCanvas: false,
     });
     L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
       { maxZoom: 18, attribution: "Tiles &copy; Esri" }
     ).addTo(map);
 
-    canvasRendererRef.current = L.canvas({ padding: 0.5 });
+    // Keep heavy heatmap circles on a dedicated non-interactive canvas pane for 60 fps playback.
+    const heatPane = map.createPane("heatmapPane");
+    heatPane.style.zIndex = "350";
+    heatPane.style.pointerEvents = "none";
+    canvasRendererRef.current = L.canvas({ pane: "heatmapPane", padding: 0.5 });
     heatLayerRef.current = L.layerGroup().addTo(map);
     routeLayerRef.current = L.layerGroup().addTo(map);
     checkpointLayerRef.current = L.layerGroup().addTo(map);
@@ -194,6 +198,7 @@ export function RouteMap({
       const radiusMeters = 32000 + score * 9000;
       const opacity = score === 1 ? 0.14 : score === 2 ? 0.24 : score === 3 ? 0.34 : 0.44;
       L.circle([lat, lon], {
+        pane: "heatmapPane",
         renderer,
         radius: radiusMeters,
         stroke: false,

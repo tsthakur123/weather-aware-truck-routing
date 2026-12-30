@@ -1,0 +1,19 @@
+# Python / Django
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+db.sqlite3
+*.log
+.env
+
+# Node / Vite
+node_modules/
+frontend/dist/
+frontend/.env
+
+# OS / Local-only notes
+.DS_Store
+Thumbs.db
+LOOM_SCRIPT.md

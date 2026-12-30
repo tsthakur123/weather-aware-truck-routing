@@ -19,9 +19,9 @@ import { AnalyzeResponse, RISK_BADGE_CLASSES, RISK_COLORS } from "./types";
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
 
 const PRESETS = [
-  { label: "Chicago → Denver", origin: "Chicago, IL", destination: "Denver, CO", weight: 42000 },
+  { label: "Portland → Boise (Storm)", origin: "Portland, OR", destination: "Boise, ID", weight: 42000 },
+  { label: "SF → Seattle (Rain/Wind)", origin: "San Francisco, CA", destination: "Seattle, WA", weight: 38000 },
   { label: "Seattle → Salt Lake", origin: "Seattle, WA", destination: "Salt Lake City, UT", weight: 35000 },
-  { label: "Dallas → Minneapolis", origin: "Dallas, TX", destination: "Minneapolis, MN", weight: 45000 },
 ];
 
 const formatDuration = (minutes: number) => {
@@ -38,8 +38,8 @@ const defaultDepartureLocal = () => {
 };
 
 export default function App() {
-  const [origin, setOrigin] = useState("Chicago, IL");
-  const [destination, setDestination] = useState("Denver, CO");
+  const [origin, setOrigin] = useState("Portland, OR");
+  const [destination, setDestination] = useState("Boise, ID");
   const [departure, setDeparture] = useState(defaultDepartureLocal);
   const [loadWeight, setLoadWeight] = useState(42000);
   const [intervalMiles, setIntervalMiles] = useState<10 | 25 | 50>(25);

@@ -1,5 +1,7 @@
 # Weather-Aware Truck Routing (Spotter Labs Full Stack Assessment)
 
+**Live Demo:** https://weather-aware-truck-routing-rouge-beta.vercel.app/
+
 A fast, cab-friendly **React + TypeScript + Django REST Framework** web app that helps truck drivers choose the safest route among **3 drivable route options** based on **ETA-aligned forecast weather**, **load weight**, and **travel time** — complete with a smooth **Canvas-rendered weather heatmap** and **0–48 hour forecast playback slider**.
 
 ## Architecture
